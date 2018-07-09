@@ -1,0 +1,12 @@
+Lessons learned:
+- Ensure it's testable. Separate packages into `pkg` and `internal` folders based on the dependencies. Then create tests for each package to ensure they work properly. Small, testable packages is a good way to go.
+- Don't mock everything. If you can test success and failures without mocking a component, then it doesn't need to be mocked.
+- Don't mock SQL - test against a real database. You get the added benefit of testing your "create" and "update" code in the tests.
+- It's better to keep it simple than to rely heavily on reflection. I originally tried using reflection to fill the structs, but it will take a lot of work to handle more complicated cases. It's simpler to just manually set the fields.
+- Centralize your interfaces. Keep them in one only a few places to make them easy to work with.
+- Use dependency injection for your endpoints - this makes it easy to mock out the pieces for easier testing.
+- When testing endpoints, load all the routes instead of just the one you're testing. It's get difficult if you have to customize each of your tests to load the properly routes. Just load all of them and then test specific ones. It also helps you find problems with conflicting routes.
+- Keep the request structs inside the functions and the response structs (JSON models) outside the functions. You will need to use the response structs in your tests to ensure you retrieve the proper values so make sure you have a good naming convention.
+- Make the testing as easy as possible on the endpoints. You're going to be writing a lot of endpoint tests so make sure they are easy to copy/paste and modify. I created a shortcut function `testrequest.SendForm()` because  I was creating a request, response writer, and then calling the ServeHTTP function in every test. Save the typing and and add that code to a function.
+- Separate out your DB and JSON structs. Even though they may have the same fields, resist the urge to use db and json tags on the same fields. You should keep them separate because they serve two different purposes and they will be used separately.
+- Use good projects as models. https://github.com/mattermost/mattermost-server is a good example of a project that is well organized. Chances are they already went through many refactorings to get to their current state - but also keep an eye out for improvements you can make.
